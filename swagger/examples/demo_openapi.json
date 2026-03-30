@@ -1,0 +1,210 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "Demo Order API",
+    "version": "1.0.0",
+    "description": "A small OpenAPI document for stage2 pipeline demo"
+  },
+  "servers": [
+    {"url": "https://api.demo.local"}
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "LoginRequest": {
+        "type": "object",
+        "required": ["username", "password"],
+        "properties": {
+          "username": {"type": "string"},
+          "password": {"type": "string"}
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "properties": {
+          "code": {"type": "integer"},
+          "data": {
+            "type": "object",
+            "properties": {
+              "token": {"type": "string"},
+              "userId": {"type": "integer"}
+            }
+          }
+        }
+      },
+      "CreateOrderRequest": {
+        "type": "object",
+        "required": ["amount", "price"],
+        "properties": {
+          "amount": {"type": "number"},
+          "price": {"type": "number"},
+          "remark": {"type": "string"}
+        }
+      },
+      "OrderDetail": {
+        "type": "object",
+        "properties": {
+          "orderId": {"type": "string"},
+          "status": {"type": "string"},
+          "amount": {"type": "number"},
+          "price": {"type": "number"},
+          "createdTime": {"type": "string", "format": "date-time"}
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/login": {
+      "post": {
+        "tags": ["auth"],
+        "summary": "User login",
+        "operationId": "loginUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/LoginRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "success",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/LoginResponse"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders": {
+      "post": {
+        "tags": ["orders"],
+        "summary": "Create order",
+        "operationId": "createOrder",
+        "security": [{"BearerAuth": []}],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {"$ref": "#/components/schemas/CreateOrderRequest"}
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "orderId": {"type": "string"},
+                        "status": {"type": "string"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": ["orders"],
+        "summary": "Query order list",
+        "operationId": "listOrders",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "page", "in": "query", "required": false, "schema": {"type": "integer"}},
+          {"name": "pageSize", "in": "query", "required": false, "schema": {"type": "integer"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer"},
+                    "data": {
+                      "type": "array",
+                      "items": {"$ref": "#/components/schemas/OrderDetail"}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderId}": {
+      "get": {
+        "tags": ["orders"],
+        "summary": "Order detail",
+        "operationId": "getOrderDetail",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "orderId", "in": "path", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "success",
+            "content": {
+              "application/json": {
+                "schema": {"$ref": "#/components/schemas/OrderDetail"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/orders/{orderId}/refund": {
+      "post": {
+        "tags": ["orders"],
+        "summary": "Refund order",
+        "operationId": "refundOrder",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "orderId", "in": "path", "required": true, "schema": {"type": "string"}}
+        ],
+        "responses": {
+          "200": {
+            "description": "success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {"type": "integer"},
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "orderId": {"type": "string"},
+                        "refundStatus": {"type": "string"}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
