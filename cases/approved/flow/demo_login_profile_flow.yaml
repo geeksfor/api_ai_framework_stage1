@@ -1,0 +1,36 @@
+flow_name: demo_login_profile_flow
+description: 登录后读取个人信息的 happy path 示例
+tags: [smoke, auth]
+context:
+  username: tester
+  password: secret
+steps:
+  - name: login
+    api: login
+    request_overrides:
+      json_body:
+        username: ${username}
+        password: ${password}
+    extract:
+      token: $.data.token
+      user_id: $.data.user_id
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: jsonpath_not_empty
+        path: $.data.token
+  - name: get_profile
+    api: get_profile
+    when: ${token} != None
+    request_overrides:
+      headers:
+        Authorization: Bearer ${token}
+    assertions:
+      - type: status_code
+        expected: 200
+      - type: jsonpath_equals
+        path: $.data.user_id
+        expected: 1001
+      - type: jsonpath_contains
+        path: $.data.roles
+        expected: admin

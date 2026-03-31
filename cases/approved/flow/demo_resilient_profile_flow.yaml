@@ -1,0 +1,31 @@
+flow_name: demo_resilient_profile_flow
+description: 演示 when / retry / continue_on_fail 的流模板
+tags: [template]
+context:
+  username: tester
+  password: secret
+steps:
+  - name: login
+    api: login
+    request_overrides:
+      json_body:
+        username: ${username}
+        password: ${password}
+    extract:
+      token: $.data.token
+    assertions:
+      - type: status_code
+        expected: 200
+  - name: maybe_get_profile
+    api: get_profile
+    when: ${token} != None
+    continue_on_fail: true
+    retry:
+      max_attempts: 2
+      wait_seconds: 0.05
+    request_overrides:
+      headers:
+        Authorization: Bearer ${token}
+    assertions:
+      - type: status_code
+        expected: 200

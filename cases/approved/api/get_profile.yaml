@@ -1,0 +1,16 @@
+api_name: get_profile
+name: get_profile
+request_overrides:
+  headers:
+    Authorization: Bearer ${token}
+assertions:
+  - type: status_code
+    expected: 200
+  - type: jsonpath_equals
+    path: $.data.user_id
+    expected: 1001
+  - type: jsonpath_contains
+    path: $.data.roles
+    expected: admin
+tags: [user, smoke]
+review_status: approved

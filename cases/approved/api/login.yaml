@@ -1,0 +1,21 @@
+api_name: login
+name: login
+request_overrides:
+  json_body:
+    username: ${username}
+    password: ${password}
+extract:
+  token: $.data.token
+  user_id: $.data.user_id
+assertions:
+  - type: status_code
+    expected: 200
+  - type: jsonpath_equals
+    path: $.code
+    expected: 0
+  - type: jsonpath_not_empty
+    path: $.data.token
+auth:
+  inject_bearer_token: false
+tags: [auth, smoke]
+review_status: approved

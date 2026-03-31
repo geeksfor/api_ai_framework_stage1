@@ -21,6 +21,7 @@ class EvidenceWriter:
         self.run_dir = self.evidence_dir / self.run_id
         self.run_dir.mkdir(parents=True, exist_ok=True)
         self.step_records: List[Dict[str, Any]] = []
+        self.flow_step_records: List[Dict[str, Any]] = []
 
     def write_step(
         self,
@@ -66,6 +67,21 @@ class EvidenceWriter:
         self._attach_allure(f"{step_name}_assertions", payload["assertions"])
         return file_path
 
+    def write_flow_step(self, flow_name: str, step_name: str, payload: Dict[str, Any]) -> Path:
+        record = {
+            "run_id": self.run_id,
+            "record_type": "flow_step",
+            "flow_name": flow_name,
+            "step_name": step_name,
+            "timestamp": datetime.now().isoformat(),
+            **make_json_safe(payload),
+        }
+        file_path = self.run_dir / f"flow__{flow_name}__{step_name}.json"
+        file_path.write_text(safe_json_dumps(record), encoding="utf-8")
+        self.flow_step_records.append(record)
+        self._attach_allure(f"flow_step_{flow_name}_{step_name}", record)
+        return file_path
+
     def finalize(self, summary_extra: Optional[Dict[str, Any]] = None) -> Path:
         report = {
             "run_id": self.run_id,
@@ -75,8 +91,11 @@ class EvidenceWriter:
                 "failed_steps": sum(
                     1 for step in self.step_records if not all(item.get("success") for item in step["assertions"])
                 ),
+                "total_flow_steps": len(self.flow_step_records),
+                "failed_flow_steps": sum(1 for step in self.flow_step_records if step.get("status") == "failed"),
             },
             "steps": self.step_records,
+            "flow_steps": self.flow_step_records,
             "extra": make_json_safe(summary_extra or {}),
         }
         report_path = self.reports_dir / "execution_report.json"
