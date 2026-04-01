@@ -11,10 +11,16 @@ from ai_api_framework.core.client.models import HttpRequestData, HttpResponseDat
 
 class ApiAuthConfig(BaseModel):
     actor: Optional[str] = None
+    auth_profile: Optional[str] = None
     inject_bearer_token: bool = True
     token_context_key: Optional[str] = None
     header_name: str = "Authorization"
     header_template: str = "Bearer {token}"
+    auto_login: bool = True
+    allow_refresh: bool = True
+    use_cookie: bool = False
+    sign_strategy: Optional[str] = None
+    require_auth: bool = True
 
 
 class ApiCase(BaseModel):
@@ -44,7 +50,7 @@ class FlowStep(BaseModel):
     fail_fast: bool = True
     timeout_seconds: Optional[float] = None
     retry: Optional[Dict[str, Any]] = None
-    on_fail: Optional[Literal["stop", "continue"]] = None
+    on_fail: Optional[Literal['stop', 'continue']] = None
     tags: List[str] = Field(default_factory=list)
 
 
@@ -71,8 +77,8 @@ class ApiCaseExecutionResult:
         return {
             "case_name": self.case_name,
             "api_name": self.api_name,
-            "request": self.request_data.model_dump(mode="json"),
-            "response": self.response_data.model_dump(mode="json"),
+            "request": self.request_data.model_dump(mode='json'),
+            "response": self.response_data.model_dump(mode='json'),
             "extracted": self.extracted,
             "assertions": self.assertions,
             "registry_meta": self.registry_meta,
@@ -84,7 +90,7 @@ class StepExecutionResult:
     flow_name: str
     step_name: str
     api_name: str
-    status: Literal["passed", "failed", "skipped"]
+    status: Literal['passed', 'failed', 'skipped']
     attempts: int
     optional: bool = False
     continue_on_fail: bool = False
@@ -102,7 +108,7 @@ class StepExecutionResult:
 
     @property
     def success(self) -> bool:
-        return self.status == "passed"
+        return self.status == 'passed'
 
     def to_dict(self) -> Dict[str, Any]:
         return asdict(self)
@@ -111,13 +117,13 @@ class StepExecutionResult:
 @dataclass
 class FlowExecutionResult:
     flow_name: str
-    status: Literal["passed", "failed"]
+    status: Literal['passed', 'failed']
     started_at: str
     ended_at: str
     duration_ms: float
     steps: List[StepExecutionResult]
     final_context: Dict[str, Any]
-    description: str = ""
+    description: str = ''
     tags: List[str] = field(default_factory=list)
     stopped_on_step: Optional[str] = None
 

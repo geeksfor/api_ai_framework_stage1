@@ -1,0 +1,19 @@
+accounts:
+  admin:
+    login_api: login
+    username: admin
+    password: secret
+    auth_type: bearer
+    token_extract_path: $.data.token
+    refresh_api: refresh_token
+    refresh_token_extract_path: $.data.refresh_token
+    expires_in_extract_path: $.data.expires_in
+  finance:
+    login_api: session_login
+    username: finance
+    password: secret
+    auth_type: cookie
+sign_profiles:
+  demo_sign:
+    app_key: demo-app
+    app_secret: demo-secret
