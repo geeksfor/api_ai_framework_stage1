@@ -32,6 +32,10 @@ class ApiCase(BaseModel):
     auth: Optional[ApiAuthConfig] = None
     tags: List[str] = Field(default_factory=list)
     review_status: str = "approved"
+    confidence: Optional[float] = None
+    source: Optional[str] = None
+    needs_manual_review: bool = False
+    review_comment: str = ""
     enabled: bool = True
     fail_on_assertion: bool = True
 
@@ -58,6 +62,11 @@ class FlowCase(BaseModel):
     flow_name: str
     description: str = ""
     tags: List[str] = Field(default_factory=list)
+    review_status: str = "approved"
+    confidence: Optional[float] = None
+    source: Optional[str] = None
+    needs_manual_review: bool = False
+    review_comment: str = ""
     actors: Dict[str, Any] = Field(default_factory=dict)
     context: Dict[str, Any] = Field(default_factory=dict)
     steps: List[FlowStep] = Field(default_factory=list)
